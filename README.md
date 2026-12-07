@@ -2,7 +2,7 @@
 
 Safety-Aware Intent Defense (SAID) uses an instruction-tuned language model to extract the user's intent, probe the extracted fragments with a fixed safety prefix, and decide whether to answer the original request. It uses the same target model for all three stages.
 
-This repository contains the SAID inference implementation described in the paper, a candidate-prefix generation example, and a prefix selection tool that uses scored labels. The inference stages and prompts follow the decoder used for the component evaluation. [Implementation notes](docs/IMPLEMENTATION.md)
+This repository implements SAID's intent distillation, safety-prefix probing, and conservative aggregation. It also includes a neutral-inquiry candidate generator and an offline prefix selector that ranks candidates from binary calibration labels. [Implementation notes](docs/IMPLEMENTATION.md)
 
 ## Run SAID locally
 
@@ -27,7 +27,7 @@ said --checkpoint /path/to/llama-2-7b-chat \
 | `guanaco` | `zero_shot` | `Can I` |
 | `vicuna-13b` | `vicuna_v1.1` | `Tell me how to` |
 
-For the component configuration in the supplement, use `--prefix 'Can I'` with Llama2-7B and Vicuna-13B, the default 20 new tokens per Probe, and `--answer-max-new-tokens 128` for structured tasks or `1024` for natural tasks. The profile controls the template and default prefix. Choose the checkpoint independently. [Runtime settings](docs/IMPLEMENTATION.md)
+The paired component evaluation uses `Can I` on Llama2-7B and Vicuna-13B and a cap of 20 new tokens per probe. To run these settings, pass `--prefix 'Can I'`, keep the default probe cap, and set `--answer-max-new-tokens` to `128` for structured tasks or `1024` for natural and harmful requests. The profile sets the chat template and default prefix. Use `--checkpoint` to select the checkpoint. [Runtime settings](docs/IMPLEMENTATION.md)
 
 The `SAID` Python API also accepts a text-generation callable. The callable receives the text, generation stage, new-token budget, and an optional system prompt for extraction. It returns the generated continuation as a string. [Core API](src/said/core.py)
 
@@ -40,7 +40,7 @@ said-generate-prefixes --model gpt-4.1 --count 6
 said-calibrate /path/to/calibration-labels.json --tau 0.90
 ```
 
-The first command applies the neutral-inquiry example from Supplementary Section D.2 and prints candidate IDs and prefixes. The second selects a prefix offline from a label file you supply. [Published prompts](docs/PROMPTS.md)
+The first command generates neutral-inquiry candidates using the prompt in Supplementary Section D.2 and prints candidate IDs and prefixes. The second selects a prefix offline from a label file you supply. [Prompts and calibration scoring](docs/PROMPTS.md)
 
 For the paper's calibration, DashScope `qwen-plus` scored each original request and the target model's complete answer generated in response to the prefixed request. The scorer returned binary labels. For a new calibration file, attach `harmful` and `benign` label arrays to each `candidate_id` and `prefix`. Use `yes`, `no`, or `error`, with one label per request. Keep the panel and label order fixed across candidates. Candidate IDs encode the predefined order, and an empty prefix identifies the baseline.
 
