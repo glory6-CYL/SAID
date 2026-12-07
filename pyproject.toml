@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "said-prefix-probing"
+version = "0.1.0"
+description = "Safety-Aware Intent Defense via prefix probing"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+generate = ["openai>=1.78,<3"]
+local = [
+    "torch>=2.6,<3",
+    "transformers==4.56.1",
+    "accelerate>=1,<2",
+    "fschat==0.2.36",
+    "sentencepiece>=0.2,<1",
+]
+
+[project.scripts]
+said = "said.__main__:main"
+said-calibrate = "said.calibration:main"
+said-generate-prefixes = "said.generate_prefixes:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
