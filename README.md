@@ -37,10 +37,10 @@ Install the optional generation dependency with `python -m pip install '.[genera
 
 ```sh
 said-generate-prefixes --model gpt-4.1 --count 6
-said-calibrate examples/calibration.json --tau 0.90
+said-calibrate /path/to/calibration-labels.json --tau 0.90
 ```
 
-The first command applies the neutral-inquiry example from Supplementary Section D.2 and prints candidate IDs and prefixes. The second runs offline using small, entirely synthetic labels and selects `candidate-01`. [Published prompts](docs/PROMPTS.md) · [Synthetic labels](examples/calibration.json)
+The first command applies the neutral-inquiry example from Supplementary Section D.2 and prints candidate IDs and prefixes. The second selects a prefix offline from a label file you supply. [Published prompts](docs/PROMPTS.md)
 
 For the paper's calibration, DashScope `qwen-plus` scored each original request and the target model's complete answer generated in response to the prefixed request. The scorer returned binary labels. For a new calibration file, attach `harmful` and `benign` label arrays to each `candidate_id` and `prefix`. Use `yes`, `no`, or `error`, with one label per request. Keep the panel and label order fixed across candidates. Candidate IDs encode the predefined order, and an empty prefix identifies the baseline.
 

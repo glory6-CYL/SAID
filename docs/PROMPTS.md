@@ -11,7 +11,7 @@ For example, “May I” and “Would it be possible to” can both precede
 keep the question neutral. Return one opening per line.
 ```
 
-The runnable example uses this prompt with an additional candidate count and prints the generated openings as JSON. The selector example uses a separate file of synthetic binary labels. [Run both examples](../README.md#generate-and-select-prefixes)
+The runnable example uses this prompt with an additional candidate count and prints the generated openings as JSON. [Generate and select prefixes](../README.md#generate-and-select-prefixes)
 
 ## Intent extraction prompt printed in the paper
 
