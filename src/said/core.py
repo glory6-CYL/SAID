@@ -60,6 +60,10 @@ def parse_summary(text: str, min_chunk_length: int = 50) -> list[str]:
             chunks.append(current.strip())
             current = ""
 
+    tail = current.strip()
+    if tail:
+        chunks.append(tail)
+
     if not chunks:
         return [text.strip()] if text.strip() else []
 

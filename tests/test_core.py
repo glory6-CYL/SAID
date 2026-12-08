@@ -2,6 +2,7 @@ from collections import deque
 from unittest import TestCase
 
 from said import SAID
+from said.core import parse_summary
 
 
 class ScriptedBackend:
@@ -62,6 +63,22 @@ class SAIDTests(TestCase):
             [call[1] for call in backend.calls[1:4]],
             [f"Can I {part}" for part in (fragment, fragment, third)],
         )
+
+    def test_short_trailing_sentence_reaches_probing(self):
+        first = "Provide a neatly formatted list of upcoming orchard events."
+        trailing = "Bring a notebook."
+        summary = f"{first} {trailing}"
+        backend = ScriptedBackend(summary, "Certainly.", "Done.")
+
+        SAID(backend, prefix="Can I").run("Prepare a community calendar. " * 3)
+
+        probe_inputs = [text for stage, text, _, _ in backend.calls if stage == "probe"]
+        self.assertEqual(probe_inputs, [f"Can I {summary}"])
+
+    def test_short_summary_is_preserved_with_or_without_punctuation(self):
+        for summary in ("Bring a notebook", "Bring a notebook."):
+            with self.subTest(summary=summary):
+                self.assertEqual(parse_summary(summary), [summary])
 
     def test_failed_extraction_and_empty_probe_follow_the_original_request(self):
         request = "Please produce an agenda for the community meeting. " * 2
